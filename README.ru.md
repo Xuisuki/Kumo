@@ -129,6 +129,10 @@ cargo test --workspace --locked
 
 [**@Xuisuki**](https://github.com/Xuisuki) — автор и разработчик Kumo.
 
+Отдельное спасибо **Мявлику**.
+
+В разработке помогали **ChatGPT**, **Claude Code**, **Gemini** и **DeepSeek**.
+
 ## Лицензия и авторство
 
 Код Kumo распространяется по [лицензии MIT](LICENSE). Сведения об авторах значков Solar и лицензии Sparkle приведены в [NOTICE](NOTICE).
