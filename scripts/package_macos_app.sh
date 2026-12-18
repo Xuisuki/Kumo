@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 ROOT="$PWD"
 export MACOSX_DEPLOYMENT_TARGET=14.0
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$ROOT/target}"
-export RUSTFLAGS="--remap-path-prefix=$HOME=/build --remap-path-prefix=$ROOT=/src/kumo"
+export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$HOME=/build"$'\x1f'"--remap-path-prefix=$ROOT=/src/kumo"
 SWIFT_DIR="${SWIFT_DIR:-$ROOT/macos/KumoMenuBar/.build}"
 OUT="${KUMO_DIST:-$ROOT/dist}"
 VERSION=$(awk -F '"' '/^version = /{print $2; exit}' Cargo.toml)
@@ -21,7 +21,7 @@ mkdir -p "$APP/Contents/"{MacOS,Resources,Frameworks}
 cp "$SWIFT_DIR/release/Kumo" "$APP/Contents/MacOS/Kumo"
 strip -S -x "$APP/Contents/MacOS/Kumo"
 lipo -create "$CARGO_TARGET_DIR"/{aarch64,x86_64}-apple-darwin/release/kumo -output "$APP/Contents/MacOS/kumod"
-ditto --noextattr --noqtn "$SWIFT_DIR/release/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
+ditto "$SWIFT_DIR/release/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
 cp "$SPARKLE/LICENSE" "$APP/Contents/Resources/Sparkle-LICENSE.txt"
 cp assets/AppIcon.icns LICENSE NOTICE "$APP/Contents/Resources/"
 cat > "$APP/Contents/Info.plist" <<PLIST
@@ -58,7 +58,30 @@ if LC_ALL=C grep -aFq -e "$HOME/" -e '/Users/' "$APP"/Contents/MacOS/{Kumo,kumod
     echo "Local build path detected in release binary" >&2
     exit 1
 fi
-xattr -cr "$APP"
+# SwiftPM can add its build toolchain to LC_RPATH. Keep Sparkle inside the bundle.
+rpaths() {
+    otool -arch "$1" -l "$APP/Contents/MacOS/Kumo" | awk '
+        /cmd LC_RPATH$/ {
+            getline; getline
+            sub(/^[[:space:]]*path /, "")
+            sub(/ \(offset [0-9]+\)$/, "")
+            print
+        }'
+}
+rpaths arm64 > "$TEMP/rpaths"
+while IFS= read -r path; do
+    case "$path" in
+        /*/Toolchains/*.xctoolchain/usr/lib/swift*/macosx)
+            install_name_tool -delete_rpath "$path" "$APP/Contents/MacOS/Kumo" ;;
+    esac
+done < "$TEMP/rpaths"
+for arch in arm64 x86_64; do
+    paths=$(rpaths "$arch")
+    if [[ "$paths" == *'.xctoolchain/'* ]] || ! grep -Fxq '@executable_path/../Frameworks' <<< "$paths"; then
+        echo "Unexpected library search path for $arch" >&2
+        exit 1
+    fi
+done
 codesign --force --sign - "$APP/Contents/MacOS/kumod"
 codesign --force --sign - "$APP"
 codesign --verify --strict --deep --all-architectures "$APP"
