@@ -18,14 +18,25 @@
   <a href="README.md">English</a> · <a href="https://github.com/Xuisuki/Kumo/releases">Релизы</a> · <a href="https://github.com/Xuisuki/Kumo/releases/download/v1.0.0/SHA256SUMS">SHA-256</a>
 </p>
 
-## Первый запуск
+## Установка
 
-Вам понадобятся аккаунт Telegram и собственные **API ID** и **API Hash**. Встроенных ключей в Kumo нет.
+Выберите один способ. Если Kumo уже установлен, откройте «Настройки → Основные → Проверить обновления…».
 
-1. **Установите Kumo.** Откройте [универсальный DMG](https://github.com/Xuisuki/Kumo/releases/download/v1.0.0/Kumo-1.0.0-universal.dmg), перетащите Kumo в Applications и запустите приложение из папки «Программы».
-2. **Получите ключи Telegram.** Войдите в [API development tools](https://my.telegram.org/apps). Если вы ещё не регистрировали приложение, [заполните форму Telegram](https://core.telegram.org/api/obtaining_api_id). Скопируйте `api_id` и `api_hash` в окно входа Kumo.
-3. **Подключите аккаунт.** Отсканируйте QR-код через Telegram на телефоне или войдите по номеру телефона. Если включена двухэтапная аутентификация, введите пароль.
-4. **Откройте диск.** Нажмите значок Kumo в строке меню и откройте диск в Finder. Для проверки скопируйте на него небольшой файл.
+### Одна команда в Терминале
+
+Нужны [Xcode](https://developer.apple.com/xcode/) со Swift 6 или новее и стабильный Rust через [rustup](https://rustup.rs/). Если их нет, скачайте DMG ниже.
+
+```sh
+( installer=$(curl -fsSL https://raw.githubusercontent.com/Xuisuki/Kumo/257e9e04640ccd1fb0ae81612db9eee64e880057/scripts/install.sh) && /bin/bash -c "$installer" )
+```
+
+[Установщик](https://github.com/Xuisuki/Kumo/blob/257e9e04640ccd1fb0ae81612db9eee64e880057/scripts/install.sh) скачает исходники Kumo 1.0.0 из указанного коммита, установит компоненты Rust для Intel и Apple Silicon и соберёт приложение на вашем Mac. Сборка займёт несколько минут. Скрипт проверит подпись, покажет состояние Gatekeeper и сохранит приложение в `~/Applications/Kumo.app`. Права администратора не нужны. Существующая копия останется на месте.
+
+После установки откройте Kumo в Finder или выполните `open ~/Applications/Kumo.app`.
+
+### Готовый DMG
+
+Откройте [универсальный DMG](https://github.com/Xuisuki/Kumo/releases/download/v1.0.0/Kumo-1.0.0-universal.dmg) и перетащите Kumo в Applications. Запустите Kumo из папки «Программы». Инструменты разработчика не нужны.
 
 > [!IMPORTANT]
 > У Kumo 1.0.0 локальная подпись ad hoc. Подписи Developer ID и нотариального заверения Apple нет. macOS может заблокировать первый запуск. Перед открытием проверьте образ и прочитайте [рекомендации Apple](https://support.apple.com/ru-ru/102445).
@@ -42,6 +53,32 @@ shasum -a 256 Kumo-1.0.0-universal.dmg
 Сравните результат со строкой DMG в файле [SHA256SUMS](https://github.com/Xuisuki/Kumo/releases/download/v1.0.0/SHA256SUMS). Если суммы различаются, удалите скачанный образ.
 
 </details>
+
+<details>
+<summary>Что проверяет Gatekeeper?</summary>
+
+В Терминале выполните команды ниже. Для установки из DMG укажите `/Applications/Kumo.app` в последней строке.
+
+```sh
+spctl --status
+syspolicy_check distribution "$HOME/Applications/Kumo.app"
+```
+
+Из папки с исходниками можно запустить `./scripts/install.sh --check`. Скрипт найдёт установленную копию, проверит целостность подписи и запустит диагностику macOS. Команда ничего не устанавливает и не меняет настройки Gatekeeper.
+
+Для версии 1.0.0 нормальны сообщения `Adhoc Signed App` и `Notary Ticket Missing`. Проверка готовности к распространению завершится с ошибкой. Локальная подпись позволяет проверить целостность сборки. Apple не заверяла эту версию.
+
+В исходном DMG 1.0.0 возможна и ошибка `Bad Load Command` для Sparkle. При сборке через Терминал скрипт убирает лишний путь к Xcode. [Подробнее о диагностике macOS](https://developer.apple.com/forums/thread/706442).
+
+</details>
+
+## Первый запуск
+
+Вам понадобятся аккаунт Telegram и собственные **API ID** и **API Hash**. Встроенных ключей в Kumo нет.
+
+1. **Получите ключи Telegram.** Войдите в [API development tools](https://my.telegram.org/apps). Если вы ещё не регистрировали приложение, [заполните форму Telegram](https://core.telegram.org/api/obtaining_api_id). Скопируйте `api_id` и `api_hash` в окно входа Kumo.
+2. **Подключите аккаунт.** Отсканируйте QR-код через Telegram на телефоне или войдите по номеру телефона. Если включена двухэтапная аутентификация, введите пароль.
+3. **Откройте диск.** Нажмите значок Kumo в строке меню и откройте диск в Finder. Для проверки скопируйте на него небольшой файл.
 
 ## Возможности
 
@@ -85,7 +122,9 @@ Kumo загружает файлы в приватные каналы вашег
 Выполните команду в Терминале. Она читает только локальный индекс и показывает, что изменится при перестроении папок.
 
 ```sh
-/Applications/Kumo.app/Contents/MacOS/kumod rebuild-folders --dry-run
+app="$HOME/Applications/Kumo.app"
+if [ ! -d "$app" ]; then app=/Applications/Kumo.app; fi
+"$app/Contents/MacOS/kumod" rebuild-folders --dry-run
 ```
 
 Без параметра `--dry-run` команда создаёт новые каналы Telegram и копирует в них файлы. Исходные каналы сохраняются. Если перенос прервался, проверьте новые каналы перед повторной попыткой.
