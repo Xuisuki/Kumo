@@ -129,10 +129,6 @@ To package a DMG, install Python’s `ds_store==1.3.1` and put the update signin
 
 [**@Xuisuki**](https://github.com/Xuisuki) is the creator and maintainer of Kumo.
 
-Special thanks to [**Мявлик (@mawlikow)**](https://github.com/mawlikow).
-
-AI tools used during development include **ChatGPT**, **Claude Code**, **Gemini** and **DeepSeek**.
-
 ## License and credits
 
 Kumo is available under the [MIT License](LICENSE). See [NOTICE](NOTICE) for Solar icon credits and the Sparkle license.
