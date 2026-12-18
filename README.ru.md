@@ -129,7 +129,7 @@ cargo test --workspace --locked
 
 [**@Xuisuki**](https://github.com/Xuisuki) — автор и разработчик Kumo.
 
-Отдельное спасибо **Мявлику**.
+Отдельное спасибо [**Мявлику (@mawlikow)**](https://github.com/mawlikow).
 
 В разработке помогали **ChatGPT**, **Claude Code**, **Gemini** и **DeepSeek**.
 

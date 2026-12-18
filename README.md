@@ -129,7 +129,7 @@ To package a DMG, install Python’s `ds_store==1.3.1` and put the update signin
 
 [**@Xuisuki**](https://github.com/Xuisuki) is the creator and maintainer of Kumo.
 
-Special thanks to **Мявлик**.
+Special thanks to [**Мявлик (@mawlikow)**](https://github.com/mawlikow).
 
 AI tools used during development include **ChatGPT**, **Claude Code**, **Gemini** and **DeepSeek**.
 
