@@ -1,0 +1,36 @@
+[package]
+name = "kumo-tg"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+aes.workspace = true
+anyhow.workspace = true
+async-trait.workspace = true
+base64.workspace = true
+chrono.workspace = true
+ctr.workspace = true
+dirs.workspace = true
+futures-util.workspace = true
+grammers-client.workspace = true
+grammers-mtproto.workspace = true
+grammers-mtsender.workspace = true
+grammers-session.workspace = true
+grammers-tl-types.workspace = true
+hex.workspace = true
+qrcode.workspace = true
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+kumo-core = { path = "../kumo-core" }
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

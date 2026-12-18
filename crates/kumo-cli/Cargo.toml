@@ -1,0 +1,29 @@
+[package]
+name = "kumo-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "kumo"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+async-trait.workspace = true
+clap.workspace = true
+dirs.workspace = true
+hex.workspace = true
+rpassword.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+kumo-core = { path = "../kumo-core" }
+kumo-tg = { path = "../kumo-tg" }
+kumo-vfs = { path = "../kumo-vfs" }
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

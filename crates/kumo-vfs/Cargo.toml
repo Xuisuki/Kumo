@@ -1,0 +1,20 @@
+[package]
+name = "kumo-vfs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+libc = "0.2"
+anyhow.workspace = true
+async-trait.workspace = true
+lru.workspace = true
+nfsserve.workspace = true
+serde.workspace = true
+kumo-core = { path = "../kumo-core" }
+kumo-tg = { path = "../kumo-tg" }
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

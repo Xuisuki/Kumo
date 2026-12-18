@@ -1,0 +1,65 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/kumo-core",
+    "crates/kumo-tg",
+    "crates/kumo-vfs",
+    "crates/kumo-cli",
+]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+authors = ["Kumo Contributors"]
+
+[workspace.dependencies]
+anyhow = "1"
+async-trait = "0.1"
+base64 = "0.22"
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4", features = ["derive", "env"] }
+dirs = "6"
+futures-util = "0.3"
+hex = "0.4"
+lru = "0.19"
+qrcode = "0.15"
+rand = "0.9"
+regex = "1"
+rpassword = "7"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tempfile = "3"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+unicode-normalization = "0.1"
+zeroize = { version = "1", features = ["derive"] }
+
+# Crypto (aligned on RustCrypto 0.10 / cipher 0.4 or 0.5)
+aes = "0.8"
+aes-gcm = "0.10"
+ctr = "0.9"
+scrypt = { version = "0.11", default-features = false }
+
+# Telegram MTProto
+grammers-client = "0.12"
+grammers-mtproto = "0.12"
+grammers-mtsender = { version = "0.12", features = ["proxy"] }
+grammers-session = "0.12"
+grammers-tl-types = "0.12"
+
+# NFSv3 server
+nfsserve = "0.11"
+
+# macOS Keychain
+security-framework = "3"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
